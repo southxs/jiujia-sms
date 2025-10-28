@@ -1,5 +1,6 @@
 package com.southxs.jiujia.sms.utils;
 
+import com.southxs.jiujia.sms.config.SmsConfig;
 import okhttp3.ConnectionPool;
 import okhttp3.OkHttpClient;
 import org.slf4j.Logger;
@@ -18,11 +19,6 @@ public class JiuJiaSmsHttpClient {
 
     private static final Logger logger = LoggerFactory.getLogger(JiuJiaSmsHttpClient.class);
 
-    private static final int DEFAULT_CONNECTION_TIMEOUT = 60;
-
-    private static final int DEFAULT_SO_TIMEOUT = 120;
-
-    private static final int DEFAULT_WRITE_TIMEOUT = 60;
 
     private static OkHttpClient jiuJiaSmsHttpClient = null;
 
@@ -31,13 +27,13 @@ public class JiuJiaSmsHttpClient {
             X509TrustManager manager = SSLSocketClientUtils.getX509TrustManager();
             jiuJiaSmsHttpClient = new OkHttpClient.Builder()
                     .retryOnConnectionFailure(false)//取消重试
-                    .dns(new OkHttp3DnsUtils(DEFAULT_CONNECTION_TIMEOUT, TimeUnit.SECONDS))
-                    .connectTimeout(DEFAULT_CONNECTION_TIMEOUT, TimeUnit.SECONDS)
-                    .readTimeout(DEFAULT_SO_TIMEOUT, TimeUnit.SECONDS)
-                    .writeTimeout(DEFAULT_WRITE_TIMEOUT, TimeUnit.SECONDS)
+                    .dns(new OkHttp3DnsUtils(SmsConfig.getDnsTimeout(), TimeUnit.SECONDS))
+                    .connectTimeout(SmsConfig.getConnectionTimeout(), TimeUnit.SECONDS)
+                    .readTimeout(SmsConfig.getReadTimeout(), TimeUnit.SECONDS)
+                    .writeTimeout(SmsConfig.getWriteTimeout(), TimeUnit.SECONDS)
                     .sslSocketFactory(SSLSocketClientUtils.getSocketFactory(manager), manager)
                     .hostnameVerifier(SSLSocketClientUtils.getHostnameVerifier())
-                    .connectionPool(new ConnectionPool(50, 30, TimeUnit.SECONDS))
+                    .connectionPool(new ConnectionPool(SmsConfig.getConnectionPoolSize(), SmsConfig.getConnectionPoolKeepAlive(), TimeUnit.SECONDS))
                     .build();
         }
         return jiuJiaSmsHttpClient;

@@ -3,6 +3,7 @@ package com.southxs.jiujia.sms;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.southxs.jiujia.sms.bean.*;
+import com.southxs.jiujia.sms.config.SmsConfig;
 import com.southxs.jiujia.sms.utils.CryptoUtils;
 import com.southxs.jiujia.sms.utils.JiuJiaSmsHttpClient;
 import okhttp3.FormBody;
@@ -26,8 +27,6 @@ import java.util.Map;
 public class JiuJiaSmsHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(JiuJiaSmsHandler.class);
-    private static final String SMS_SEND = "http://eh.jj-mob.com:28000/v2/sms/send";
-    private static final String SMS_PULL = "http://eh.jj-mob.com:28000/v2/sms/mo/pull";
 
     /**
      * 发送短信
@@ -36,13 +35,26 @@ public class JiuJiaSmsHandler {
      * @return
      */
     public static SendSmsResponse sendSms(SendSmsRequest request) {
+        if (request == null) {
+            logger.error("发送短信请求参数为空");
+            return null;
+        }
+        if (request.getDest() == null || request.getDest().trim().isEmpty()) {
+            logger.error("发送短信目标号码为空");
+            return null;
+        }
+        if (request.getContent() == null || request.getContent().trim().isEmpty()) {
+            logger.error("发送短信内容为空");
+            return null;
+        }
+        
         Map<String, String> params = new HashMap<>();
         params.put("account", request.getAccount());
         params.put("token", CryptoUtils.sha1Hex(request.getAccount(), request.getPassword(), request.getTimestamp()));
         params.put("ts", request.getTimestamp());
         params.put("dest", request.getDest());
         params.put("content", CryptoUtils.urlEncode(request.getContent()));
-        return unifiedRequest(SMS_SEND, params);
+        return unifiedRequest(SmsConfig.getSmsSendUrl(), params);
     }
 
     /**
@@ -52,13 +64,26 @@ public class JiuJiaSmsHandler {
      * @return
      */
     public static boolean sendSmsBoolean(SendSmsRequest request) {
+        if (request == null) {
+            logger.error("发送短信请求参数为空");
+            return false;
+        }
+        if (request.getDest() == null || request.getDest().trim().isEmpty()) {
+            logger.error("发送短信目标号码为空");
+            return false;
+        }
+        if (request.getContent() == null || request.getContent().trim().isEmpty()) {
+            logger.error("发送短信内容为空");
+            return false;
+        }
+        
         Map<String, String> params = new HashMap<>();
         params.put("account", request.getAccount());
         params.put("token", CryptoUtils.sha1Hex(request.getAccount(), request.getPassword(), request.getTimestamp()));
         params.put("ts", request.getTimestamp());
         params.put("dest", request.getDest());
         params.put("content", CryptoUtils.urlEncode(request.getContent()));
-        SendSmsResponse response = unifiedRequest(SMS_SEND, params);
+        SendSmsResponse response = unifiedRequest(SmsConfig.getSmsSendUrl(), params);
         return null != response && response.isSuccess();
     }
 
@@ -68,13 +93,26 @@ public class JiuJiaSmsHandler {
      * @param request
      */
     public static boolean sendBatchSmsBoolean(BatchSendSmsRequest request) {
+        if (request == null) {
+            logger.error("批量发送短信请求参数为空");
+            return false;
+        }
+        if (request.getReceiveNumbers() == null || request.getReceiveNumbers().isEmpty()) {
+            logger.error("批量发送短信目标号码为空");
+            return false;
+        }
+        if (request.getReceiveContents() == null || request.getReceiveContents().isEmpty()) {
+            logger.error("批量发送短信内容为空");
+            return false;
+        }
+        
         Map<String, String> params = new HashMap<>();
         params.put("account", request.getAccount());
         params.put("token", CryptoUtils.sha1Hex(request.getAccount(), request.getPassword(), request.getTimestamp()));
         params.put("ts", request.getTimestamp());
         params.put("dest", String.join(",", request.getReceiveNumbers()));
         params.put("content", CryptoUtils.urlEncode(request.getReceiveContents()));
-        SendSmsResponse response = unifiedRequest(SMS_SEND, params);
+        SendSmsResponse response = unifiedRequest(SmsConfig.getSmsSendUrl(), params);
         return null != response && response.isSuccess();
     }
 
@@ -84,13 +122,26 @@ public class JiuJiaSmsHandler {
      * @param request
      */
     public static SendSmsResponse sendBatchSms(BatchSendSmsRequest request) {
+        if (request == null) {
+            logger.error("批量发送短信请求参数为空");
+            return null;
+        }
+        if (request.getReceiveNumbers() == null || request.getReceiveNumbers().isEmpty()) {
+            logger.error("批量发送短信目标号码为空");
+            return null;
+        }
+        if (request.getReceiveContents() == null || request.getReceiveContents().isEmpty()) {
+            logger.error("批量发送短信内容为空");
+            return null;
+        }
+        
         Map<String, String> params = new HashMap<>();
         params.put("account", request.getAccount());
         params.put("token", CryptoUtils.sha1Hex(request.getAccount(), request.getPassword(), request.getTimestamp()));
         params.put("ts", request.getTimestamp());
         params.put("dest", String.join(",", request.getReceiveNumbers()));
         params.put("content", CryptoUtils.urlEncode(request.getReceiveContents()));
-        return unifiedRequest(SMS_SEND, params);
+        return unifiedRequest(SmsConfig.getSmsSendUrl(), params);
     }
 
     /**
@@ -104,7 +155,7 @@ public class JiuJiaSmsHandler {
         params.put("account", request.getAccount());
         params.put("token", CryptoUtils.sha1Hex(request.getAccount(), request.getPassword(), request.getTimestamp()));
         params.put("ts", request.getTimestamp());
-        SendSmsResponse response = unifiedRequest(SMS_PULL, params);
+        SendSmsResponse response = unifiedRequest(SmsConfig.getSmsPullUrl(), params);
         if (null != response && response.isSuccess() && null != response.getData()) {
             return JSONObject.parseObject(response.getData(), PullUpstreamSmsResponse.class);
         }
